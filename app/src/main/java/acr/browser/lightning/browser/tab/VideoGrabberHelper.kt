@@ -301,8 +301,9 @@ object VideoGrabberHelper {
     }
 
     private fun parseMasterPlaylist(media: CapturedMedia, viewRef: WeakReference<WebView>) {
+        val cleanUrl = media.url.substringBefore('#')
         val connection = try {
-            URL(media.url).openConnection() as? HttpURLConnection ?: return
+            URL(cleanUrl).openConnection() as? HttpURLConnection ?: return
         } catch (_: IOException) {
             return
         }
@@ -327,7 +328,7 @@ object VideoGrabberHelper {
                     } else if (pendingResolution != null && line.isNotBlank() &&
                         !line.startsWith('#')
                     ) {
-                        val variantUrl = URI(media.url).resolve(line.trim()).toString()
+                        val variantUrl = URI(cleanUrl).resolve(line.trim()).toString()
                         variants += variantUrl to pendingResolution
                         pendingResolution = null
                     }
@@ -1220,8 +1221,9 @@ object VideoGrabberHelper {
         notificationManager.notify(notificationId, notification.build())
         Toast.makeText(context, "Mulai menggabungkan: $fileName", Toast.LENGTH_SHORT).show()
 
+        val cleanUrl = media.url.substringBefore('#')
         val requestHeaders = LinkedHashMap(media.headers)
-        val cookie = CookieManager.getInstance().getCookie(media.url)
+        val cookie = CookieManager.getInstance().getCookie(cleanUrl)
         if (!cookie.isNullOrBlank()) {
             requestHeaders.keys.firstOrNull { it.equals("Cookie", ignoreCase = true) }
                 ?.let(requestHeaders::remove)
@@ -1246,7 +1248,7 @@ object VideoGrabberHelper {
                 )
             )
         }
-        arguments.addAll(listOf("-i", media.url, "-c", "copy"))
+        arguments.addAll(listOf("-i", cleanUrl, "-c", "copy"))
         if (media.isHls) {
             arguments.addAll(listOf("-bsf:a", "aac_adtstoasc"))
         }

@@ -1231,7 +1231,7 @@ object VideoGrabberHelper {
             requestHeaders.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }
                 ?.let { name to it.value }
         }
-                val arguments = mutableListOf("-y")
+        val arguments = mutableListOf("-y")
         if (selectedHeaders.isNotEmpty()) {
             val headerBlock = selectedHeaders.joinToString("\r\n") {
                 "${it.first}: ${it.second}"
@@ -1309,18 +1309,29 @@ object VideoGrabberHelper {
                     } else {
                         DownloadTaskManager.fail(taskId)
                         outputFile.delete()
+                        val logs = session.allLogsAsString ?: ""
+                        val errorSnippet = logs.lines()
+                            .filter { it.trim().isNotEmpty() }
+                            .takeLast(2)
+                            .joinToString(" | ")
+                        val displayMsg = if (errorSnippet.isNotBlank()) {
+                            "FFmpeg error: $errorSnippet"
+                        } else {
+                            "FFmpeg berhenti (${session.returnCode})"
+                        }
                         Handler(Looper.getMainLooper()).post {
                             notificationManager.notify(
                                 notificationId,
                                 notification
                                     .setSmallIcon(android.R.drawable.stat_notify_error)
                                     .setContentTitle("Gagal menggabungkan video")
-                                    .setContentText("FFmpeg berhenti (${session.returnCode})")
+                                    .setContentText(displayMsg)
+                                    .setStyle(NotificationCompat.BigTextStyle().bigText(displayMsg))
                                     .setOngoing(false)
                                     .setProgress(0, 0, false)
                                     .build()
                             )
-                            Toast.makeText(context, "Gagal memproses stream video", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, displayMsg, Toast.LENGTH_LONG).show()
                         }
                     }
                 },
@@ -1330,7 +1341,7 @@ object VideoGrabberHelper {
                     val previous = lastProgressUpdate.get()
                     if (now - previous >= 1000 && lastProgressUpdate.compareAndSet(previous, now)) {
                         val elapsedSeconds = (statistics.time / 1000.0).toLong()
-DownloadTaskManager.updateFfmpegProgress(taskId, statistics.time.toLong())
+                        DownloadTaskManager.updateFfmpegProgress(taskId, statistics.time.toLong())
                         Handler(Looper.getMainLooper()).post {
                             notificationManager.notify(
                                 notificationId,

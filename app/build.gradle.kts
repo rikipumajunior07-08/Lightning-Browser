@@ -209,8 +209,6 @@ licensee {
 
     allow(SpdxId.Apache_20)
     allow(SpdxId.BSD_3_Clause)
-    allow("LGPL-3.0-only")
-    allow("LGPL-3.0-or-later")
 
     allowUrl("https://jsoup.org")
     allowUrl("https://gnu.org")

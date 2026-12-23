@@ -1,5 +1,3 @@
-import app.cash.licensee.SpdxId
-
 plugins {
     id("com.android.application")
     id("com.google.devtools.ksp") version "2.3.15"
@@ -200,19 +198,4 @@ mezzanine {
         "src/main/js/TextReflow.js",
         "src/main/js/ThemeColor.js"
     )
-}
-
-licensee {
-    bundleAndroidAsset = true
-    androidAssetReportPath = "licensee/artifacts.json"
-
-    allow(SpdxId.Apache_20)
-    allow(SpdxId.BSD_3_Clause)
-
-    allowUrl("https://jsoup.org")
-    allowUrl("https://gnu.org")
-}
-
-kotlin {
-    jvmToolchain(21)
 }

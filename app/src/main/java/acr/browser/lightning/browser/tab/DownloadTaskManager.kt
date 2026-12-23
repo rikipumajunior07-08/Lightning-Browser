@@ -176,8 +176,10 @@ object DownloadTaskManager {
         val existing = watchers.putIfAbsent(taskId, future)
         if (existing != null) {
             future.cancel(false)
-        } else if (tasks.value.none { it.id == taskId && it.isActive }) {
-            watchers.remove(taskId, future)?.cancel(false)
+                } else if (tasks.value.none { it.id == taskId }) {
+            if (watchers.remove(taskId, future)) {
+                future.cancel(false)
+            }
         }
     }
 

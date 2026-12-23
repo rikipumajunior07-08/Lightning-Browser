@@ -1231,16 +1231,25 @@ object VideoGrabberHelper {
             requestHeaders.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }
                 ?.let { name to it.value }
         }
-        val arguments = mutableListOf("-y")
+                val arguments = mutableListOf("-y")
         if (selectedHeaders.isNotEmpty()) {
-            val headerBlock = selectedHeaders.joinToString(separator = "\r\n", postfix = "\r\n") {
+            val headerBlock = selectedHeaders.joinToString("\r\n") {
                 "${it.first}: ${it.second}"
-            }
+            } + "\r\n"
             arguments.addAll(listOf("-headers", headerBlock))
         }
-        arguments.addAll(listOf("-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5"))
+        if (media.isHls) {
+            arguments.addAll(
+                listOf(
+                    "-allowed_extensions", "ALL",
+                    "-protocol_whitelist", "file,http,https,tcp,tls,crypto"
+                )
+            )
+        }
         arguments.addAll(listOf("-i", media.url, "-c", "copy"))
-        if (media.isHls) arguments.addAll(listOf("-bsf:a", "aac_adtstoasc"))
+        if (media.isHls) {
+            arguments.addAll(listOf("-bsf:a", "aac_adtstoasc"))
+        }
         arguments.addAll(listOf("-movflags", "+faststart", outputFile.absolutePath))
 
         val lastProgressUpdate = AtomicLong(0L)

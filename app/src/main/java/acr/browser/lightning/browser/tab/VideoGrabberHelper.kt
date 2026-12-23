@@ -1320,8 +1320,8 @@ object VideoGrabberHelper {
                     val now = System.currentTimeMillis()
                     val previous = lastProgressUpdate.get()
                     if (now - previous >= 1000 && lastProgressUpdate.compareAndSet(previous, now)) {
-                        val elapsedSeconds = (statistics.time / 1000).toLong()
-                        DownloadTaskManager.updateFfmpegProgress(taskId, statistics.time)
+                        val elapsedSeconds = (statistics.time / 1000.0).toLong()
+DownloadTaskManager.updateFfmpegProgress(taskId, elapsedSeconds, totalDurationSeconds)
                         Handler(Looper.getMainLooper()).post {
                             notificationManager.notify(
                                 notificationId,

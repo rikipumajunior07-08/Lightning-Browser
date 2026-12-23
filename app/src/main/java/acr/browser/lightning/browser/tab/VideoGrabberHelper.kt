@@ -629,7 +629,7 @@ object VideoGrabberHelper {
             ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
             android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
-            val activity = context.findActivity()
+            val activity = context.findActivity() as? androidx.fragment.app.FragmentActivity
             if (activity == null) {
                 Toast.makeText(context, "Izin penyimpanan tidak tersedia", Toast.LENGTH_LONG).show()
                 return
@@ -656,7 +656,7 @@ object VideoGrabberHelper {
             return
         }
 
-        val activity = context.findActivity()
+        val activity = context.findActivity() as? androidx.fragment.app.FragmentActivity
         if (activity == null) {
             performDownload(context.applicationContext, media, fileName)
             return
